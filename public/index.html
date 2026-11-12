@@ -832,7 +832,12 @@
                       <span class="badge badge-info" x-show="contact.rows_sharing_email > 1" style="font-size: 10px; padding: 2px 6px;" x-text="contact.rows_sharing_email + ' locations'"></span>
                       <!-- Badge from status rules -->
                       <template x-if="contact.badge">
-                        <span class="badge" :class="contact.badge === 'Check before approving' ? 'badge-danger' : (contact.badge === 'Sent Nov 5' ? 'badge-info' : 'badge-warning')" style="font-size: 10px; padding: 2px 6px;" x-text="contact.badge"></span>
+                        <span class="badge" :class="{
+                          'badge-danger': contact.badge === 'Check before approving',
+                          'badge-info': contact.badge === 'Sent Nov 5',
+                          'badge-warning': contact.badge === 'Warm-tier email' || contact.badge === 'Your call',
+                          'badge-success': contact.badge === 'From your October review'
+                        }" style="font-size: 10px; padding: 2px 6px;" x-text="contact.badge"></span>
                       </template>
                     </div>
                     <span class="client-meta" style="font-size: 12px;" x-text="formatClientNames(contact.client_names)"></span>
