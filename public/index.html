@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body>
@@ -1214,7 +1215,12 @@
                   <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700;" x-text="chartTitle"></h2>
                   <span style="font-size: 13px; color: var(--text-muted);" x-text="chartNote"></span>
                 </div>
-                <div style="height: 180px; border-radius: 14px; background: linear-gradient(180deg, rgba(24,163,154,0.16) 0%, rgba(24,163,154,0.02) 100%); border: 1px dashed #b9d3d9; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px;">[6-month trend chart]</div>
+                <div style="height: 180px; position: relative;" x-show="currentTrend.length >= 2" x-init="$watch('reportTab', () => $nextTick(() => updateTrendChart()))">
+                  <canvas id="trendChart"></canvas>
+                </div>
+                <div x-show="currentTrend.length < 2" style="height: 100px; border-radius: 14px; background: linear-gradient(180deg, rgba(24,163,154,0.08) 0%, rgba(24,163,154,0.02) 100%); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 13px;">
+                  Chart will appear when more months of data are available
+                </div>
                 <div style="display: flex; flex-direction: column;">
                   <template x-for="row in topRows" :key="row.label">
                     <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-light); font-size: 14px;">

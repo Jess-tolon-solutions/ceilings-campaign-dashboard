@@ -38,6 +38,23 @@ function getPreviousMonth(month: string): string {
   return `${prevYear}-${String(prevMonth).padStart(2, '0')}`;
 }
 
+interface TopPageRow {
+  url: string;
+  clicks: number;
+  top_query: string;
+}
+
+interface TopKeywordRow {
+  keyword: string;
+  clicks: number;
+  position: number;
+}
+
+interface TrendRow {
+  month: string;
+  value: number;
+}
+
 export const onRequestGet: PagesFunction<Env, string, Data> = async (context) => {
   const { env, request } = context;
   const url = new URL(request.url);
@@ -53,18 +70,41 @@ export const onRequestGet: PagesFunction<Env, string, Data> = async (context) =>
     }
 
     if (!month) {
-      return new Response(JSON.stringify({ metrics: {}, previousMetrics: {}, summaries: {}, month: null, previousMonth: null }), {
+      return new Response(JSON.stringify({ metrics: {}, previousMetrics: {}, summaries: {}, month: null, previousMonth: null, top: {}, trends: {} }), {
         headers: { 'Content-Type': 'application/json' }
       });
     }
 
     const previousMonth = getPreviousMonth(month);
 
-    // Fetch metrics for current and previous month in parallel
-    const [currentMetricsResult, previousMetricsResult, summariesResult] = await Promise.all([
+    // Fetch metrics, summaries, top items, and trends in parallel
+    const [
+      currentMetricsResult,
+      previousMetricsResult,
+      summariesResult,
+      topPagesResult,
+      topKeywordsResult,
+      gscTrendResult,
+      ga4TrendResult,
+      socialTrendResult
+    ] = await Promise.all([
       env.DB.prepare(`SELECT source, metric, value FROM metrics_monthly WHERE month = ?`).bind(month).all<MetricsRow>(),
       env.DB.prepare(`SELECT source, metric, value FROM metrics_monthly WHERE month = ?`).bind(previousMonth).all<MetricsRow>(),
-      env.DB.prepare(`SELECT source, bullets FROM metrics_summary WHERE month = ?`).bind(month).all<SummaryRow>()
+      env.DB.prepare(`SELECT source, bullets FROM metrics_summary WHERE month = ?`).bind(month).all<SummaryRow>(),
+      // Top 10 pages by clicks for current month (for ga4/web tab)
+      env.DB.prepare(`SELECT url, clicks, top_query FROM seo_pages WHERE month = ? ORDER BY clicks DESC LIMIT 10`).bind(month).all<TopPageRow>(),
+      // Top keywords for current month (for gsc/seo tab)
+      env.DB.prepare(`SELECT keyword, clicks, position FROM seo_keywords WHERE month = ? AND tracked = 1 ORDER BY clicks DESC LIMIT 5`).bind(month).all<TopKeywordRow>(),
+      // GSC clicks trend (last 6 months)
+      env.DB.prepare(`SELECT month, value FROM metrics_monthly WHERE source = 'gsc' AND metric = 'clicks' ORDER BY month DESC LIMIT 6`).all<TrendRow>(),
+      // GA4 service_area_visitors trend (last 6 months)
+      env.DB.prepare(`SELECT month, value FROM metrics_monthly WHERE source = 'ga4' AND metric = 'service_area_visitors' ORDER BY month DESC LIMIT 6`).all<TrendRow>(),
+      // Social reach trend (sum of facebook + instagram impressions)
+      env.DB.prepare(`
+        SELECT month, SUM(value) as value FROM metrics_monthly
+        WHERE (source = 'facebook' OR source = 'instagram') AND metric = 'impressions'
+        GROUP BY month ORDER BY month DESC LIMIT 6
+      `).all<TrendRow>()
     ]);
 
     // Organize metrics by source
@@ -92,18 +132,41 @@ export const onRequestGet: PagesFunction<Env, string, Data> = async (context) =>
       }
     }
 
+    // Top items
+    const top = {
+      ga4: (topPagesResult.results || []).map(r => ({
+        label: r.url.replace('https://ceilingsrus.com', '').replace(/\/$/, '') || '/',
+        value: r.clicks,
+        query: r.top_query
+      })),
+      gsc: (topKeywordsResult.results || []).map(r => ({
+        label: r.keyword,
+        value: r.clicks,
+        position: r.position
+      }))
+    };
+
+    // Trends (reverse to chronological order)
+    const trends = {
+      gsc: (gscTrendResult.results || []).reverse().map(r => ({ month: r.month, value: r.value })),
+      ga4: (ga4TrendResult.results || []).reverse().map(r => ({ month: r.month, value: r.value })),
+      social: (socialTrendResult.results || []).reverse().map(r => ({ month: r.month, value: r.value }))
+    };
+
     return new Response(JSON.stringify({
       metrics,
       previousMetrics,
       summaries,
       month,
-      previousMonth
+      previousMonth,
+      top,
+      trends
     }), {
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (error) {
     console.error('Error fetching metrics:', error);
-    return new Response(JSON.stringify({ metrics: {}, previousMetrics: {}, summaries: {}, month: null, previousMonth: null }), {
+    return new Response(JSON.stringify({ metrics: {}, previousMetrics: {}, summaries: {}, month: null, previousMonth: null, top: {}, trends: {} }), {
       headers: { 'Content-Type': 'application/json' }
     });
   }

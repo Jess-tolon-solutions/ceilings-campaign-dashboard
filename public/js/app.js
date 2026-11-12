@@ -39,7 +39,10 @@ function app() {
     metrics: {},
     previousMetrics: {},
     summaries: {},
+    top: { ga4: [], gsc: [] },
+    trends: { ga4: [], gsc: [], social: [] },
     metricsMonth: null,
+    trendChart: null,
     previousMonth: null,
     seoMonth: null,
 
@@ -443,8 +446,102 @@ function app() {
 
     // Computed: top rows based on tab
     get topRows() {
-      const source = { seo: 'gsc', web: 'ga4', social: 'meta' }[this.reportTab];
+      if (this.reportTab === 'seo') {
+        return (this.top.gsc || []).map(r => ({
+          label: r.label,
+          value: r.value ? `${r.value} clicks` : '—'
+        }));
+      }
+      if (this.reportTab === 'web') {
+        return (this.top.ga4 || []).map(r => ({
+          label: r.label,
+          value: r.value ? `${r.value} clicks` : '—'
+        }));
+      }
+      // Social tab doesn't have top items
       return [];
+    },
+
+    // Get trend data for current tab
+    get currentTrend() {
+      const trendKey = { seo: 'gsc', web: 'ga4', social: 'social' }[this.reportTab];
+      return this.trends[trendKey] || [];
+    },
+
+    // Update trend chart
+    updateTrendChart() {
+      const canvas = document.getElementById('trendChart');
+      if (!canvas) return;
+
+      const trend = this.currentTrend;
+      if (trend.length < 2) {
+        // Hide chart if less than 2 data points
+        canvas.style.display = 'none';
+        return;
+      }
+      canvas.style.display = 'block';
+
+      const ctx = canvas.getContext('2d');
+      const labels = trend.map(t => {
+        const [year, month] = t.month.split('-');
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return monthNames[parseInt(month) - 1];
+      });
+      const values = trend.map(t => t.value);
+
+      // Destroy existing chart if any
+      if (this.trendChart) {
+        this.trendChart.destroy();
+      }
+
+      this.trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            borderColor: '#18a39a',
+            backgroundColor: 'rgba(24, 163, 154, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3,
+            pointBackgroundColor: '#18a39a',
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0e4d5c',
+              titleFont: { family: 'Plus Jakarta Sans', weight: '600' },
+              bodyFont: { family: 'Inter' },
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => ctx.parsed.y.toLocaleString()
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#6b7280', font: { family: 'Inter', size: 11 } }
+            },
+            y: {
+              grid: { color: '#e5e7eb' },
+              ticks: {
+                color: '#6b7280',
+                font: { family: 'Inter', size: 11 },
+                callback: (v) => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v
+              }
+            }
+          }
+        }
+      });
     },
 
     // Computed: filtered call sheet leads
@@ -557,6 +654,8 @@ function app() {
           this.metrics = data.metrics || {};
           this.previousMetrics = data.previousMetrics || {};
           this.summaries = data.summaries || {};
+          this.top = data.top || { ga4: [], gsc: [] };
+          this.trends = data.trends || { ga4: [], gsc: [], social: [] };
           this.metricsMonth = data.month || null;
           this.previousMonth = data.previousMonth || null;
 
@@ -572,6 +671,9 @@ function app() {
             this.linkedinForm.summary2 = this.summaries.linkedin[1] || '';
             this.linkedinForm.summary3 = this.summaries.linkedin[2] || '';
           }
+
+          // Update trend chart after data loads
+          this.$nextTick(() => this.updateTrendChart());
         }
       } catch (e) {
         // Metrics endpoint may not be available
