@@ -39,7 +39,9 @@ POST `/api/ingest/:source` where source is one of:
 - `mail_list_b` - Direct mail Arm B (location-based)
 - `gsc` - Google Search Console metrics
 - `ga4` - Google Analytics 4 metrics
-- `meta` - Meta Ads metrics
+- `facebook` - Facebook page metrics
+- `instagram` - Instagram account metrics
+- `linkedin` - LinkedIn metrics (manual entry)
 - `seo_keywords` - SEO keyword rankings
 - `seo_pages` - SEO page performance
 - `call_sheet` - Inspection data call sheet (upserts, preserves dashboard fields)
@@ -57,3 +59,29 @@ POST `/api/ingest/:source` where source is one of:
 - Weekly limit configurable via WEEKLY_ASSIGNMENTS env var (default: 3)
 - Operator: Jonathan
 - UI shows "inspection findings" (never "violations")
+
+## Reengagement Endpoints
+
+- `GET /api/reengagement` - List contacts with counts, campaign results
+- `PATCH /api/reengagement` - Update contact status (tracks approved_at/approved_by)
+- `POST /api/reengagement` - Lock round / update results (admin only)
+- `GET /api/reengagement/approved` - Service token allowed, read-only
+
+### Approved Endpoint Contract
+
+`GET /api/reengagement/approved` returns:
+```json
+{
+  "count": 42,
+  "contacts": [
+    {
+      "email": "contact@example.com",
+      "client_names": ["Client A", "Client B"],
+      "segment": "Last 12 Months",
+      "email_version": "recent",
+      "approved_at": "2026-11-15T10:30:00Z",
+      "approved_by": "jess@tolonsolutions.com"
+    }
+  ]
+}
+```

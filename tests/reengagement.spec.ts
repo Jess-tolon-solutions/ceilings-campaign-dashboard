@@ -49,22 +49,21 @@ test.describe('Client Re-engagement', () => {
     await expect(page.locator('button.tab:has-text("Can\'t email")')).toBeVisible();
   });
 
-  test('should show Round 1 Results card', async ({ page }) => {
+  test('should show Campaign 1 Results card', async ({ page }) => {
     // Navigate to re-engagement view
     await page.click('.campaign-card:has-text("Client Re-engagement")');
     await page.waitForTimeout(500);
 
-    // Check for Round 1 Results card (renamed from Campaign Results)
-    await expect(page.locator('text=Round 1 Results')).toBeVisible();
-    await expect(page.locator('text=Sent September 2026')).toBeVisible();
+    // Check for Campaign 1 Results card (renamed from Round 1)
+    await expect(page.locator('text=Campaign 1 · Aug 18')).toBeVisible();
   });
 
-  test('should show Round 1 metrics', async ({ page }) => {
+  test('should show Campaign 1 metrics', async ({ page }) => {
     // Navigate to re-engagement view
     await page.click('.campaign-card:has-text("Client Re-engagement")');
     await page.waitForTimeout(500);
 
-    // Check for key Round 1 metrics labels
+    // Check for key Campaign 1 metrics labels
     await expect(page.locator('text=Sent').first()).toBeVisible();
     await expect(page.locator('text=Bounced').first()).toBeVisible();
     await expect(page.locator('text=Delivered').first()).toBeVisible();
@@ -72,15 +71,15 @@ test.describe('Client Re-engagement', () => {
     await expect(page.locator('text=Human clicks').first()).toBeVisible();
   });
 
-  test('should show bounce rate percentages', async ({ page }) => {
+  test('should show delivery rate percentages', async ({ page }) => {
     // Navigate to re-engagement view
     await page.click('.campaign-card:has-text("Client Re-engagement")');
     await page.waitForTimeout(500);
 
-    // Check for percentages (18% bounce, 29.6% open)
+    // Check for percentages (18% bounce for Campaign 1, 82% delivered)
     await expect(page.locator('text=(18%)')).toBeVisible();
-    await expect(page.locator('text=(29.6%)')).toBeVisible();
-    await expect(page.locator('text=Above 20% benchmark')).toBeVisible();
+    await expect(page.locator('text=(82%)')).toBeVisible();
+    await expect(page.locator('text=29.6%')).toBeVisible();
   });
 
   test('should show security scanner note', async ({ page }) => {
@@ -88,8 +87,8 @@ test.describe('Client Re-engagement', () => {
     await page.click('.campaign-card:has-text("Client Re-engagement")');
     await page.waitForTimeout(500);
 
-    // Check for the security scanner note under clicks
-    await expect(page.locator('text=Jobber reports 10; 9 were security scanners')).toBeVisible();
+    // Check for the security scanner note under Campaign 1
+    await expect(page.locator('text=Jobber reports 10 clicks; 9 were security scanners')).toBeVisible();
   });
 
   test('should show bounce list', async ({ page }) => {
@@ -194,25 +193,26 @@ test.describe('Client Re-engagement', () => {
     await page.waitForTimeout(500);
 
     // Check for Round 2 Results card
-    await expect(page.locator('text=Round 2 Results')).toBeVisible();
-    await expect(page.locator('text=Sent November 5, 2026 to 12 contacts')).toBeVisible();
+    await expect(page.locator('text=Round 2 · Nov 5')).toBeVisible();
   });
 
-  test('should show Round 2 admin form for entering Jobber numbers', async ({ page }) => {
+  test('should show Round 2 blocked breakdown', async ({ page }) => {
     // Navigate to re-engagement view
     await page.click('.campaign-card:has-text("Client Re-engagement")');
     await page.waitForTimeout(500);
 
-    // Check for Round 2 admin entry fields (visible to admins)
-    // The "Enter Jobber Numbers" label should be visible for admin users
-    const jobberLabel = page.locator('text=Enter Jobber Numbers');
-    const isAdmin = await jobberLabel.isVisible();
+    // Check for Round 2 breakdown fields
+    await expect(page.locator('text=Bounced or blocked')).toBeVisible();
+    await expect(page.locator('text=Blocked by provider:')).toBeVisible();
+  });
 
-    // If admin, check the form fields are present
-    if (isAdmin) {
-      await expect(page.locator('label:has-text("Human clicks")').last()).toBeVisible();
-      await expect(page.locator('label:has-text("Jobber clicks")')).toBeVisible();
-      await expect(page.locator('label:has-text("Bounce list")')).toBeVisible();
-    }
+  test('should show both results cards side by side', async ({ page }) => {
+    // Navigate to re-engagement view
+    await page.click('.campaign-card:has-text("Client Re-engagement")');
+    await page.waitForTimeout(500);
+
+    // Both cards should be visible
+    await expect(page.locator('text=Campaign 1 · Aug 18')).toBeVisible();
+    await expect(page.locator('text=Round 2 · Nov 5')).toBeVisible();
   });
 });

@@ -165,7 +165,7 @@ async function verifyAccessJWT(
 }
 
 // Paths that allow service token access (machine-to-machine)
-const SERVICE_TOKEN_PATHS = ['/api/ingest/', '/api/call-sheet/log'];
+const SERVICE_TOKEN_PATHS = ['/api/ingest/', '/api/call-sheet/log', '/api/reengagement/approved'];
 
 function isServiceTokenPath(pathname: string): boolean {
   return SERVICE_TOKEN_PATHS.some(p => pathname.startsWith(p));

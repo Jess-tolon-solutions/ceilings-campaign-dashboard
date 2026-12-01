@@ -140,6 +140,12 @@ export const onRequestPatch: PagesFunction<Env, string, Data> = async (context) 
     if (body.status) {
       updates.push('status = ?');
       values.push(body.status);
+      // Track approval timestamp and user
+      if (body.status === 'approved') {
+        updates.push('approved_at = datetime(\'now\')');
+        updates.push('approved_by = ?');
+        values.push(data.userEmail);
+      }
     }
 
     if (body.admin_note !== undefined) {
@@ -276,6 +282,18 @@ export const onRequestPost: PagesFunction<Env, string, Data> = async (context) =
       if (body.bounce_list !== undefined) {
         updates.push('bounce_list = ?');
         values.push(body.bounce_list);
+      }
+      if (body.blocked_by_provider !== undefined) {
+        updates.push('blocked_by_provider = ?');
+        values.push(body.blocked_by_provider);
+      }
+      if (body.not_sent !== undefined) {
+        updates.push('not_sent = ?');
+        values.push(body.not_sent);
+      }
+      if (body.notes !== undefined) {
+        updates.push('notes = ?');
+        values.push(body.notes);
       }
 
       // Tracking fields

@@ -608,166 +608,158 @@
             </div>
           </div>
 
-          <!-- Round 1 Results Card -->
-          <div class="card card-elevated" style="padding: 0; overflow: hidden;">
-            <div style="padding: 20px 22px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-              <div>
-                <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700;">Round 1 Results</h2>
-                <span style="font-size: 13px; color: var(--text-muted);">Sent September 2026</span>
-              </div>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <span class="badge badge-success">Recent: <span x-text="reengagement.segmentCounts.recent"></span></span>
-                <span class="badge badge-warning">Lapsed: <span x-text="reengagement.segmentCounts.lapsed"></span></span>
-                <span class="badge badge-neutral">Dormant: <span x-text="reengagement.segmentCounts.dormant"></span></span>
-              </div>
-            </div>
-            <!-- Main metrics -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1px; background: var(--border-light);">
-              <div style="background: white; padding: 16px; text-align: center;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Sent</div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;" x-text="round1Results.sent"></div>
-              </div>
-              <div style="background: white; padding: 16px; text-align: center;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Bounced</div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: #b0592a;">
-                  <span x-text="round1Results.bounced"></span>
-                  <span style="font-size: 14px; font-weight: 500;"> (18%)</span>
+          <!-- Results Cards - Side by Side -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+            <!-- Campaign 1 Results Card -->
+            <div class="card card-elevated" style="padding: 0; overflow: hidden;">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                  <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700;">Campaign 1 · Aug 18</h2>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <span class="badge badge-success" style="font-size: 11px;">Recent: <span x-text="reengagement.segmentCounts.recent"></span></span>
+                  <span class="badge badge-warning" style="font-size: 11px;">Lapsed: <span x-text="reengagement.segmentCounts.lapsed"></span></span>
+                  <span class="badge badge-neutral" style="font-size: 11px;">Dormant: <span x-text="reengagement.segmentCounts.dormant"></span></span>
                 </div>
               </div>
-              <div style="background: white; padding: 16px; text-align: center;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Delivered</div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;" x-text="round1Results.delivered"></div>
-              </div>
-              <div style="background: white; padding: 16px; text-align: center;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Opened</div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--teal-700);">
-                  <span x-text="round1Results.opened"></span>
-                  <span style="font-size: 14px; font-weight: 500;"> (29.6%)</span>
+              <!-- Main metrics -->
+              <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border-light);">
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Sent</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700;" x-text="round1Results.sent"></div>
                 </div>
-                <div style="font-size: 11px; color: #2e7d4f; margin-top: 2px;">Above 20% benchmark</div>
-              </div>
-              <div style="background: white; padding: 16px; text-align: center;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Human clicks</div>
-                <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--teal-700);" x-text="round1Results.clicked"></div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Jobber reports 10; 9 were security scanners</div>
-              </div>
-            </div>
-            <!-- Bounce list -->
-            <div style="padding: 14px 22px; border-top: 1px solid var(--border-light); font-size: 13px; color: var(--text-secondary);">
-              <strong style="color: #b0592a;">Bounces:</strong> <span x-text="round1Results.bounce_list"></span>
-            </div>
-            <!-- Admin-editable results -->
-            <template x-if="isAdmin">
-              <div style="padding: 18px 22px; border-top: 1px solid var(--border-light); background: #fafbfc;">
-                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Track Results (Admin)</div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px;">
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Replies</label>
-                    <input type="number" min="0" x-model="round1Results.replies" @change="saveRound1Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Bounced</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: #b0592a;">
+                    <span x-text="round1Results.bounced"></span>
                   </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Calls mentioning CRU25</label>
-                    <input type="number" min="0" x-model="round1Results.calls_mentioning_cru25" @change="saveRound1Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
+                  <div style="font-size: 10px; color: var(--text-muted);">(18%)</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Delivered</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700;" x-text="round1Results.delivered"></div>
+                  <div style="font-size: 10px; color: var(--text-muted);">(82%)</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Opened</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--teal-700);">
+                    <span x-text="round1Results.opened"></span>
                   </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Booked jobs</label>
-                    <input type="number" min="0" x-model="round1Results.booked_jobs" @change="saveRound1Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Revenue ($)</label>
-                    <input type="number" min="0" x-model="round1Results.revenue" @change="saveRound1Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
+                  <div style="font-size: 10px; color: #2e7d4f;">29.6% · above benchmark</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Human clicks</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--teal-700);" x-text="round1Results.clicked"></div>
                 </div>
               </div>
-            </template>
-          </div>
+              <!-- Note and bounce list -->
+              <div style="padding: 10px 16px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-secondary);">
+                <div style="margin-bottom: 4px;" x-text="round1Results.notes || 'Jobber reports 10 clicks; 9 were security scanners.'"></div>
+                <div><strong style="color: #b0592a;">Bounces:</strong> <span x-text="round1Results.bounce_list"></span></div>
+              </div>
+              <!-- Admin-editable results -->
+              <template x-if="isAdmin">
+                <div style="padding: 14px 16px; border-top: 1px solid var(--border-light); background: #fafbfc;">
+                  <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Track Results (Admin)</div>
+                  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Replies</label>
+                      <input type="number" min="0" x-model="round1Results.replies" @change="saveRound1Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Booked jobs</label>
+                      <input type="number" min="0" x-model="round1Results.booked_jobs" @change="saveRound1Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
 
-          <!-- Round 2 Results Card (admin-editable) -->
-          <div class="card card-elevated" style="padding: 0; overflow: hidden;">
-            <div style="padding: 20px 22px; border-bottom: 1px solid var(--border-light);">
-              <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 700;">Round 2 Results</h2>
-              <span style="font-size: 13px; color: var(--text-muted);">Sent November 5, 2026 to 12 contacts</span>
+            <!-- Round 2 Results Card -->
+            <div class="card card-elevated" style="padding: 0; overflow: hidden;">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-light);">
+                <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700;">Round 2 · Nov 5</h2>
+              </div>
+              <!-- Main metrics -->
+              <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border-light);">
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Sent</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700;" x-text="round2Results.sent || '—'"></div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Bounced or blocked</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: #b0592a;" x-text="(round2Results.bounced || 0) + (round2Results.blocked_by_provider || 0) + (round2Results.not_sent || 0)"></div>
+                  <div style="font-size: 10px; color: var(--text-muted);">(70%)</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Delivered</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700;" x-text="round2Results.delivered || '—'"></div>
+                  <div style="font-size: 10px; color: var(--text-muted);">(30%)</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Opened</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--teal-700);" x-text="round2Results.opened || '—'"></div>
+                  <div style="font-size: 10px; color: var(--text-muted);">(33% of delivered)</div>
+                </div>
+                <div style="background: white; padding: 12px 8px; text-align: center;">
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Human clicks</div>
+                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; color: var(--teal-700);" x-text="round2Results.clicked || '0'"></div>
+                </div>
+              </div>
+              <!-- Breakdown -->
+              <div style="padding: 10px 16px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-secondary);">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;">
+                  <span><strong style="color: #b0592a;">Blocked by provider:</strong> <span x-text="round2Results.blocked_by_provider || 0"></span></span>
+                  <span><strong style="color: #b0592a;">Bounced:</strong> <span x-text="round2Results.bounced || 0"></span></span>
+                  <span><strong style="color: #b0592a;">Not sent:</strong> <span x-text="round2Results.not_sent || 0"></span></span>
+                </div>
+                <div x-text="round2Results.notes || ''"></div>
+              </div>
+              <!-- Admin-editable results -->
+              <template x-if="isAdmin">
+                <div style="padding: 14px 16px; border-top: 1px solid var(--border-light); background: #fafbfc;">
+                  <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Enter Jobber Numbers</div>
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Sent</label>
+                      <input type="number" min="0" x-model="round2Results.sent" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Blocked by provider</label>
+                      <input type="number" min="0" x-model="round2Results.blocked_by_provider" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Bounced</label>
+                      <input type="number" min="0" x-model="round2Results.bounced" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Not sent</label>
+                      <input type="number" min="0" x-model="round2Results.not_sent" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Delivered</label>
+                      <input type="number" min="0" x-model="round2Results.delivered" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Opened</label>
+                      <input type="number" min="0" x-model="round2Results.opened" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Human clicks</label>
+                      <input type="number" min="0" x-model="round2Results.clicked" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 2px;">Booked jobs</label>
+                      <input type="number" min="0" x-model="round2Results.booked_jobs" @change="saveRound2Results()" style="width: 100%; padding: 6px 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 13px;">
+                    </div>
+                  </div>
+                </div>
+              </template>
             </div>
-            <!-- Main metrics (all admin-editable) -->
-            <template x-if="isAdmin">
-              <div style="padding: 18px 22px; background: #fafbfc;">
-                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Enter Jobber Numbers</div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin-bottom: 16px;">
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Sent</label>
-                    <input type="number" min="0" x-model="round2Results.sent" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Bounced</label>
-                    <input type="number" min="0" x-model="round2Results.bounced" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Delivered</label>
-                    <input type="number" min="0" x-model="round2Results.delivered" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Opened</label>
-                    <input type="number" min="0" x-model="round2Results.opened" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Human clicks</label>
-                    <input type="number" min="0" x-model="round2Results.clicked" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Jobber clicks</label>
-                    <input type="number" min="0" x-model="round2Results.link_scanner_clicks" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                </div>
-                <div style="margin-bottom: 16px;">
-                  <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Bounce list (company names)</label>
-                  <input type="text" x-model="round2Results.bounce_list" @change="saveRound2Results()" placeholder="e.g. Company A, Company B" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                </div>
-                <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Track Results</div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px;">
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Replies</label>
-                    <input type="number" min="0" x-model="round2Results.replies" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Calls mentioning CRU25</label>
-                    <input type="number" min="0" x-model="round2Results.calls_mentioning_cru25" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Booked jobs</label>
-                    <input type="number" min="0" x-model="round2Results.booked_jobs" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                  <div>
-                    <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">Revenue ($)</label>
-                    <input type="number" min="0" x-model="round2Results.revenue" @change="saveRound2Results()" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px;">
-                  </div>
-                </div>
-              </div>
-            </template>
-            <!-- Read-only view for non-admins -->
-            <template x-if="!isAdmin">
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1px; background: var(--border-light);">
-                <div style="background: white; padding: 16px; text-align: center;">
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Sent</div>
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;" x-text="round2Results.sent || '—'"></div>
-                </div>
-                <div style="background: white; padding: 16px; text-align: center;">
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Bounced</div>
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: #b0592a;" x-text="round2Results.bounced || '—'"></div>
-                </div>
-                <div style="background: white; padding: 16px; text-align: center;">
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Delivered</div>
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;" x-text="round2Results.delivered || '—'"></div>
-                </div>
-                <div style="background: white; padding: 16px; text-align: center;">
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Opened</div>
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--teal-700);" x-text="round2Results.opened || '—'"></div>
-                </div>
-                <div style="background: white; padding: 16px; text-align: center;">
-                  <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Human clicks</div>
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700; color: var(--teal-700);" x-text="round2Results.clicked || '—'"></div>
-                </div>
-              </div>
-            </template>
           </div>
 
           <!-- 5-Tab Navigation -->
