@@ -947,7 +947,60 @@
               <strong style="font-size: 15px; color: #6b4500;" x-text="mailDecisionsPending + ' businesses need your call'"></strong>
               <span style="font-size: 14px; color: #6b4a10;">Let us know if any are past or current clients before we mail.</span>
             </div>
-            <button class="btn" style="background: #6b4500; color: white; border: 0;">Review <span x-text="mailDecisionsPending"></span></button>
+            <button class="btn" style="background: #6b4500; color: white; border: 0;" @click="openMailDecisionModal()">Review <span x-text="mailDecisionsPending"></span></button>
+          </div>
+
+          <!-- Mail Decision Modal -->
+          <div x-show="showMailDecisionModal" class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;" @click.self="showMailDecisionModal = false">
+            <div class="modal-content" style="background: white; border-radius: 16px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+              <div style="padding: 24px 24px 16px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700;">Review Businesses</h2>
+                <button @click="showMailDecisionModal = false" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted);">&times;</button>
+              </div>
+              <div style="padding: 16px 24px;">
+                <p style="margin: 0 0 20px; color: var(--text-medium); font-size: 14px;">Let us know if any are past or current clients before we mail.</p>
+
+                <template x-for="drop in mailDecisions.drops" :key="drop.id">
+                  <div style="border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
+                      <div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                          <span class="badge" :class="drop.arm === 'A_violation_business' ? 'badge-info' : 'badge-neutral'" x-text="'List ' + getArmLabel(drop.arm)"></span>
+                          <strong style="font-size: 16px;" x-text="drop.business_name"></strong>
+                        </div>
+                        <span style="font-size: 13px; color: var(--text-muted);" x-text="drop.address"></span>
+                      </div>
+                    </div>
+
+                    <!-- Existing note display -->
+                    <template x-if="drop.notes">
+                      <div style="background: #f8f9fa; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-medium);">
+                        <strong style="color: var(--text-dark);">Note:</strong> <span x-text="drop.notes"></span>
+                      </div>
+                    </template>
+
+                    <!-- Note input -->
+                    <div style="margin-bottom: 12px;">
+                      <input type="text" :placeholder="drop.notes ? 'Add to note...' : 'Add a note (optional)'" x-model="mailDecisionNotes[drop.id]" style="width: 100%; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 13px;">
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                      <button class="btn btn-secondary" style="flex: 1; min-width: 140px;" @click="updateMailDecision(drop.id, 'skipped')">
+                        Past/current client, don't mail
+                      </button>
+                      <button class="btn btn-primary" style="flex: 1; min-width: 100px;" @click="updateMailDecision(drop.id, 'mailing')">
+                        Mail it
+                      </button>
+                    </div>
+                  </div>
+                </template>
+
+                <div x-show="mailDecisions.drops.length === 0" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                  All done! No businesses left to review.
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Arms Comparison -->
@@ -1034,7 +1087,7 @@
               <h1>Monthly Performance</h1>
               <p>Updated automatically at the start of each month.</p>
             </div>
-            <button class="btn btn-secondary" x-text="formatMonth(metricsMonth) || 'Loading...'"></button>
+            <span class="badge badge-info" style="font-size: 14px; padding: 8px 14px;" x-text="formatMonth(metricsMonth) || 'Loading...'"></span>
           </div>
 
           <!-- Tabs -->

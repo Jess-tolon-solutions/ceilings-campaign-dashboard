@@ -166,9 +166,17 @@ function app() {
       return this.selectionCounts.pending;
     },
 
+    // Mail decisions data
+    mailDecisions: {
+      drops: [],
+      counts: { needs_decision: 0, mailing: 0, skipped: 0 }
+    },
+    showMailDecisionModal: false,
+    mailDecisionNotes: {},
+
     // Computed: mail decisions pending
     get mailDecisionsPending() {
-      return 5; // Placeholder
+      return this.mailDecisions.counts.needs_decision || 0;
     },
 
     // Computed: selection counts
@@ -575,6 +583,7 @@ function app() {
         this.loadCampaigns(),
         this.loadClients(),
         this.loadMailTestData(),
+        this.loadMailDecisions(),
         this.loadSeoData(),
         this.loadMetrics(),
         this.loadCallSheet(),
@@ -625,6 +634,68 @@ function app() {
       } catch (e) {
         console.error('Failed to load mail test data:', e);
       }
+    },
+
+    // Load mail decisions (needs_decision items)
+    async loadMailDecisions() {
+      try {
+        const res = await fetch('/api/mail-decisions');
+        if (res.ok) {
+          const data = await res.json();
+          this.mailDecisions.drops = data.drops || [];
+          this.mailDecisions.counts = data.counts || { needs_decision: 0, mailing: 0, skipped: 0 };
+          // Pre-populate notes for each drop
+          for (const drop of this.mailDecisions.drops) {
+            if (!(drop.id in this.mailDecisionNotes)) {
+              this.mailDecisionNotes[drop.id] = drop.notes || '';
+            }
+          }
+        }
+      } catch (e) {
+        console.log('Mail decisions not available yet');
+      }
+    },
+
+    // Open mail decision modal
+    openMailDecisionModal() {
+      this.showMailDecisionModal = true;
+      this.loadMailDecisions();
+    },
+
+    // Update mail decision (approve to mail or skip)
+    async updateMailDecision(dropId, status) {
+      const drop = this.mailDecisions.drops.find(d => d.id === dropId);
+      if (!drop) return;
+
+      try {
+        const res = await fetch('/api/mail-decisions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: dropId,
+            status,
+            note: this.mailDecisionNotes[dropId] || null
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          this.mailDecisions.counts = data.counts;
+          // Remove from current list
+          this.mailDecisions.drops = this.mailDecisions.drops.filter(d => d.id !== dropId);
+          // Close modal if no more items
+          if (this.mailDecisions.drops.length === 0) {
+            this.showMailDecisionModal = false;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to update mail decision:', e);
+      }
+    },
+
+    // Get arm label
+    getArmLabel(arm) {
+      return arm === 'A_violation_business' ? 'A' : 'B';
     },
 
     // Load SEO data
